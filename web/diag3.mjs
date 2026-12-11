@@ -1,0 +1,16 @@
+import { chromium } from 'playwright'
+const b = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe' })
+const p = await b.newPage({ viewport: { width: 1440, height: 980 } })
+await p.goto('http://127.0.0.1:8010/#/login', { waitUntil: 'networkidle' })
+await p.click('button.el-button--primary')
+await p.waitForTimeout(1200)
+await p.goto('http://127.0.0.1:8010/#/customers', { waitUntil: 'networkidle' })
+await p.waitForTimeout(2000)
+const data = await p.evaluate(async () => {
+  const r = await fetch('/api/customers/stats', { headers: { Authorization: 'Bearer ' + localStorage.getItem('bizdesk_token') } })
+  return await r.json()
+})
+console.log('STATS:', JSON.stringify(data))
+const card = p.locator('.bd-card', { hasText: '客户欠款排行' })
+await card.screenshot({ path: 'C:/Twork/bizdesk/shots/31-owe-card.png' })
+await b.close()

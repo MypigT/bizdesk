@@ -1,0 +1,24 @@
+{
+  "name": "bizdesk-desktop",
+  "version": "0.1.0",
+  "description": "商贸工作台桌面端",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.bizdesk.app",
+    "productName": "商贸工作台",
+    "directories": { "output": "../release" },
+    "files": ["main.js", "package.json"],
+    "extraResources": [
+      { "from": "../server/dist/bizdesk-server.exe", "to": "backend/bizdesk-server.exe" }
+    ],
+    "win": { "target": "portable", "signAndEditExecutable": false }
+  }
+}
