@@ -1,10 +1,7 @@
-"""AI 能力层：自然语言问数（NL2SQL）+ 工具调用智能体 + 流式输出。
+"""AI 能力层：NL2SQL 问数 + 工具调用智能体 + 流式输出。
 
-安全红线（企业落地必须的）：
-1. 只允许 SELECT，单条语句，禁止任何写操作关键字；
-2. 表名白名单，模型生成的 SQL 里出现白名单外的表直接拒绝；
-3. 强制 LIMIT 上限，防止一次拉爆内存；
-4. 生成的 SQL 原样回传前端，可审计可复现。
+模型生成的 SQL 走只读执行（validate_sql）：只放行 SELECT、
+表名必须在白名单里、没写 LIMIT 会自动补。
 """
 
 import json
@@ -319,7 +316,7 @@ def _handle_payment_draft(args: dict, ctx: dict, actions) -> dict:
     }
 
 
-async def agent_stream(question: str, history: list[dict] | None = None,                       ctx: dict | None = None):
+async def agent_stream(question: str, history: list[dict] | None = None, ctx: dict | None = None):
     """智能体循环：工具调用 -> 结果 -> 流式回答。yield (event, data)
 
     ctx 提供写操作所需的身份信息：session_id / user_id / username。
